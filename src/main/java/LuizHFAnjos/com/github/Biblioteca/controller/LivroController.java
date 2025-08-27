@@ -56,6 +56,13 @@ public class LivroController {
         return "redirect:/livros";
     }
 
+    @GetMapping("/editar/{id}")
+    public String editar(@PathVariable Long id, Model model) {
+        LivroDTO livroDTO = livroService.buscarPorId(id); // precisa existir no service
+        model.addAttribute("livroDTO", livroDTO);
+        return "form"; // reaproveita o mesmo formulário
+    }
+
     @GetMapping("/deletar/{id}")
     public String deletar(@PathVariable Long id) {
         livroService.deletar(id);

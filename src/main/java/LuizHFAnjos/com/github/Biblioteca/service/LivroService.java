@@ -42,6 +42,13 @@ public class LivroService {
                 .map(livroMapper::toDTO)
                 .collect(Collectors.toList());
     }
+
+    public LivroDTO buscarPorId(Long id) {
+        return livroRepository.findById(id)
+            .map(livroMapper::toDTO)
+            .orElseThrow(() -> new RuntimeException("Livro não encontrado"));
+    }
+
 }
 
 
