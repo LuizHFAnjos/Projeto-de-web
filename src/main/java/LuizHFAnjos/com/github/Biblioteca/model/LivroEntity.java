@@ -29,6 +29,11 @@ public class LivroEntity {
     @Column(name = "capa_url")
     private String capaUrl;
 
+    @Column(name = "pdf_url")
+    private String pdfUrl;
+
+
+
 
 
 }

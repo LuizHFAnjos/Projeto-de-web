@@ -1,33 +1,49 @@
 <!DOCTYPE html>
-<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Formulário de Livro</title>
+    <title>Cadastro de Livro</title>
 </head>
 <body>
 <h1 th:text="${livroDTO.id} == null ? 'Novo Livro' : 'Editar Livro'"></h1>
 
 <form th:action="@{/livros/salvar}" th:object="${livroDTO}" method="post" enctype="multipart/form-data">
+    <!-- mantém ID ao editar -->
     <input type="hidden" th:field="*{id}"/>
+    <!-- mantém capa e pdf se não enviar outro -->
+    <input type="hidden" th:field="*{capaUrl}"/>
+    <input type="hidden" th:field="*{pdfUrl}"/>
 
     <div>
-        <label>Título:</label>
-        <input type="text" th:field="*{nome}" required />
+        <label for="nome">Nome:</label>
+        <input type="text" th:field="*{nome}" id="nome" required/>
     </div>
 
     <div>
-        <label>Autor:</label>
-        <input type="text" th:field="*{autor}" required />
+        <label for="autor">Autor:</label>
+        <input type="text" th:field="*{autor}" id="autor" required/>
     </div>
 
     <div>
-        <label>Ano de Publicação:</label>
-        <input type="number" th:field="*{anoPublicacao}" required />
+        <label for="ano">Ano:</label>
+        <input type="number" th:field="*{anoPublicacao}" id="ano"/>
     </div>
 
     <div>
-        <label>Capa:</label>
-        <input type="file" name="capaFile" accept="image/*" />
+        <label for="capaFile">Capa:</label>
+        <input type="file" id="capaFile" name="capaFile" accept="image/*"/>
+        <div th:if="${livroDTO.capaUrl != null}">
+            <p>Capa atual:</p>
+            <img th:src="${livroDTO.capaUrl}" alt="Capa do livro" width="100"/>
+        </div>
+    </div>
+
+    <div>
+        <label for="pdfFile">PDF do livro:</label>
+        <input type="file" id="pdfFile" name="pdfFile" accept="application/pdf"/>
+        <div th:if="${livroDTO.pdfUrl != null}">
+            <p>PDF atual disponível</p>
+        </div>
     </div>
 
     <button type="submit">Salvar</button>

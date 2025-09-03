@@ -25,5 +25,7 @@ public class LivroDTO{
         Integer anoPublicacao;
 
         String capaUrl;
+
+        String pdfUrl;
  }
 

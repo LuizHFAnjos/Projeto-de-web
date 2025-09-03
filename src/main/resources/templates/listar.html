@@ -1,12 +1,21 @@
 <!DOCTYPE html>
-<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Lista de Livros</title>
+    <style>
+        #results div {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        #results img {
+            margin-right: 10px;
+        }
+    </style>
 </head>
 <body>
 <h1>Lista de Livros</h1>
-<a th:href="@{/livros/novo}">Adicionar Novo Livro</a>
 
 <div>
     <label>Pesquisar Livro:</label>
@@ -14,20 +23,22 @@
     <div id="results"></div>
 </div>
 
+<a th:href="@{/livros/novo}">Novo Livro</a>
+
 <table border="1">
     <thead>
     <tr>
         <th>Capa</th>
-        <th>Título</th>
+        <th>Nome</th>
         <th>Autor</th>
-        <th>Ano de Publicação</th>
+        <th>Ano</th>
         <th>Ações</th>
     </tr>
     </thead>
     <tbody>
     <tr th:each="livro : ${livros}">
         <td>
-            <img th:src="${livro.capaUrl}" alt="Capa" style="width:80px; height:auto;"/>
+            <img th:if="${livro.capaUrl != null}" th:src="${livro.capaUrl}" alt="Capa" width="60"/>
         </td>
         <td th:text="${livro.nome}"></td>
         <td th:text="${livro.autor}"></td>
@@ -35,6 +46,9 @@
         <td>
             <a th:href="@{/livros/editar/{id}(id=${livro.id})}">Editar</a> |
             <a th:href="@{/livros/deletar/{id}(id=${livro.id})}" onclick="return confirm('Tem certeza que deseja deletar?');">Deletar</a>
+            <span th:if="${livro.pdfUrl != null}">
+                | <a th:href="@{/livros/download/{id}(id=${livro.id})}">Baixar PDF</a>
+            </span>
         </td>
     </tr>
     </tbody>
@@ -43,20 +57,22 @@
 <script>
 document.getElementById("search").addEventListener("keyup", function() {
     let query = this.value;
+    let resultsDiv = document.getElementById("results");
+
     if(query.length > 0){
-        fetch("/livros/search?nome=" + query)
+        fetch("/livros/search?nome=" + encodeURIComponent(query))
             .then(response => response.json())
             .then(data => {
-                let resultsDiv = document.getElementById("results");
                 resultsDiv.innerHTML = "";
                 data.forEach(livro => {
                     let item = document.createElement("div");
-                    item.innerHTML = `<img src="${livro.capaUrl}" style="width:40px;"/> ${livro.nome}`;
+                    let img = livro.capaUrl ? `<img src="${livro.capaUrl}" width="40"/>` : '';
+                    item.innerHTML = `${img} ${livro.nome}`;
                     resultsDiv.appendChild(item);
                 });
             });
     } else {
-        document.getElementById("results").innerHTML = "";
+        resultsDiv.innerHTML = "";
     }
 });
 </script>
