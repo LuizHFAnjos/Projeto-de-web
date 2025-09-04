@@ -1,5 +1,6 @@
 package LuizHFAnjos.com.github.Biblioteca.DTO;
 
+import LuizHFAnjos.com.github.Biblioteca.model.GeneroEnum;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -27,5 +28,15 @@ public class LivroDTO{
         String capaUrl;
 
         String pdfUrl;
+
+        @Size(max = 2000)
+        private String sinopse;
+
+        private GeneroEnum genero;
+
+        @Size(max = 1000)
+        private String descricaoAutor;
+
+
  }
 

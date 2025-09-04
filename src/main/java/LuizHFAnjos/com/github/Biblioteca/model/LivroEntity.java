@@ -32,6 +32,16 @@ public class LivroEntity {
     @Column(name = "pdf_url")
     private String pdfUrl;
 
+    @Column(name = "sinopse" , length = 2000)
+    private String sinopse;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "genero", nullable = false)
+    private GeneroEnum genero;
+
+    @Column(length = 1000)
+    private String descricaoAutor;
+
 
 
 

@@ -2,52 +2,108 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Cadastro de Livro</title>
+    <title>Publicar Livro</title>
+    <link rel="stylesheet" th:href="@{/css/form.css}">
 </head>
 <body>
-<h1 th:text="${livroDTO.id} == null ? 'Novo Livro' : 'Editar Livro'"></h1>
+<div class="container">
 
-<form th:action="@{/livros/salvar}" th:object="${livroDTO}" method="post" enctype="multipart/form-data">
-    <!-- mantém ID ao editar -->
-    <input type="hidden" th:field="*{id}"/>
-    <!-- mantém capa e pdf se não enviar outro -->
-    <input type="hidden" th:field="*{capaUrl}"/>
-    <input type="hidden" th:field="*{pdfUrl}"/>
+    <h2>Publicar livro</h2>
 
-    <div>
-        <label for="nome">Nome:</label>
-        <input type="text" th:field="*{nome}" id="nome" required/>
-    </div>
+    <form th:action="@{/livros/salvar}" th:object="${livroDTO}" method="post" enctype="multipart/form-data">
 
-    <div>
-        <label for="autor">Autor:</label>
-        <input type="text" th:field="*{autor}" id="autor" required/>
-    </div>
+        <!-- Hidden para edição -->
+        <input type="hidden" th:field="*{id}"/>
+        <input type="hidden" th:field="*{capaUrl}"/>
+        <input type="hidden" th:field="*{pdfUrl}"/>
 
-    <div>
-        <label for="ano">Ano:</label>
-        <input type="number" th:field="*{anoPublicacao}" id="ano"/>
-    </div>
+        <div class="form-grid">
 
-    <div>
-        <label for="capaFile">Capa:</label>
-        <input type="file" id="capaFile" name="capaFile" accept="image/*"/>
-        <div th:if="${livroDTO.capaUrl != null}">
-            <p>Capa atual:</p>
-            <img th:src="${livroDTO.capaUrl}" alt="Capa do livro" width="100"/>
+            <!-- Upload da capa -->
+            <div class="capa-box">
+                <label for="capaFile" class="capa-label" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+                    <span id="placeholderText">Adicionar uma capa</span>
+
+                    <!-- IMPORTANTE: o IMG sempre existe; o src vem do servidor se estiver editando -->
+                    <img id="preview"
+                         th:attr="src=${livroDTO.capaUrl}"
+                         alt="Pré-visualização da capa" />
+                </label>
+                <input type="file" id="capaFile" name="capaFile" accept="image/*" hidden>
+            </div>
+
+            <!-- Detalhes do livro -->
+            <div class="detalhes">
+                <h3>Detalhes do livro</h3>
+
+                <label for="nome">Título</label>
+                <input type="text" id="nome" th:field="*{nome}" placeholder="Digite o título do livro"/>
+
+                <label for="sinopse">Sinopse</label>
+                <textarea id="sinopse" th:field="*{sinopse}" placeholder="Faça uma sinopse do livro"></textarea>
+
+                <label for="anoPublicacao">Ano de Publicação</label>
+                <input type="number" id="anoPublicacao" th:field="*{anoPublicacao}"/>
+
+                <label for="genero">Gênero</label>
+                <select id="genero" th:field="*{genero}">
+                    <option th:each="g : ${T(LuizHFAnjos.com.github.Biblioteca.model.GeneroEnum).values()}"
+                            th:value="${g}" th:text="${g}">
+                    </option>
+                </select>
+
+                <h3>Informações do autor</h3>
+
+                <label for="autor">Nome do autor</label>
+                <input type="text" id="autor" th:field="*{autor}" placeholder="Digite o nome do autor"/>
+
+                <label for="descricaoAutor">Descrição do autor</label>
+                <textarea id="descricaoAutor" th:field="*{descricaoAutor}" placeholder="Digite uma breve descrição"></textarea>
+
+                <h3>PDF do livro</h3>
+                <input type="file" id="pdfFile" name="pdfFile" accept="application/pdf"/>
+
+                <div class="botoes">
+                    <button type="submit">Salvar</button>
+                    <a th:href="@{/livros}" class="cancelar">Cancelar</a>
+                </div>
+            </div>
         </div>
-    </div>
+    </form>
 
-    <div>
-        <label for="pdfFile">PDF do livro:</label>
-        <input type="file" id="pdfFile" name="pdfFile" accept="application/pdf"/>
-        <div th:if="${livroDTO.pdfUrl != null}">
-            <p>PDF atual disponível</p>
-        </div>
-    </div>
+</div>
 
-    <button type="submit">Salvar</button>
-    <a th:href="@{/livros}">Cancelar</a>
-</form>
+<script>
+// 1) Mostrar preview quando o usuário escolher a imagem
+document.getElementById('capaFile').addEventListener('change', function () {
+    const file = this.files && this.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        const preview = document.getElementById('preview');
+        const placeholder = document.getElementById('placeholderText');
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+});
+
+// 2) Ao carregar a página, se já existir capaUrl (edição), mostrar a imagem
+document.addEventListener('DOMContentLoaded', function () {
+    const preview = document.getElementById('preview');
+    const placeholder = document.getElementById('placeholderText');
+
+    if (preview && preview.getAttribute('src')) {
+        preview.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+    } else {
+        // garante que comece escondido quando não tem src
+        preview.style.display = 'none';
+    }
+});
+</script>
+
 </body>
 </html>

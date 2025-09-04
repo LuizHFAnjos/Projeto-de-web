@@ -1,80 +1,37 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8" />
     <title>Lista de Livros</title>
-    <style>
-        #results div {
-            display: flex;
-            align-items: center;
-            margin-bottom: 5px;
-        }
-        #results img {
-            margin-right: 10px;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/lista-livros.css}" />
 </head>
 <body>
-<h1>Lista de Livros</h1>
+    <div class="topbar">
+        <div style="position:relative;">
+            <div class="search-wrapper">
+                <label for="search" style="font-weight:600;margin-right:6px;">Pesquisar:</label>
+                <input type="text" id="search" placeholder="Digite para buscar..." autocomplete="off"/>
+            </div>
+            <div id="results" style="display:none;"></div>
+        </div>
+        <a th:href="@{/livros/novo}" class="novo-btn">Novo Livro</a>
+    </div>
 
-<div>
-    <label>Pesquisar Livro:</label>
-    <input type="text" id="search" placeholder="Digite para buscar..."/>
-    <div id="results"></div>
-</div>
+    <div id="bookCarousel" class="book-carousel">
+        <div th:each="livro : ${livros}" class="book-card" th:data-id="${livro.id}">
+            <div class="cover">
+                <img th:if="${livro.capaUrl != null}" th:src="${livro.capaUrl}" alt="Capa"/>
+                <div class="no-cover" th:if="${livro.capaUrl == null}">Sem capa</div>
+            </div>
+            <div class="book-title" th:text="${livro.nome}">Nome</div>
+            <div class="book-author" th:text="${livro.autor}">Autor</div>
+            <div class="card-footer">
+                <span class="meta" th:text="${livro.anoPublicacao}">2023</span>
+                <a href="#" class="detalhes-btn">Detalhes</a>
+            </div>
+        </div>
+    </div>
 
-<a th:href="@{/livros/novo}">Novo Livro</a>
-
-<table border="1">
-    <thead>
-    <tr>
-        <th>Capa</th>
-        <th>Nome</th>
-        <th>Autor</th>
-        <th>Ano</th>
-        <th>Ações</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="livro : ${livros}">
-        <td>
-            <img th:if="${livro.capaUrl != null}" th:src="${livro.capaUrl}" alt="Capa" width="60"/>
-        </td>
-        <td th:text="${livro.nome}"></td>
-        <td th:text="${livro.autor}"></td>
-        <td th:text="${livro.anoPublicacao}"></td>
-        <td>
-            <a th:href="@{/livros/editar/{id}(id=${livro.id})}">Editar</a> |
-            <a th:href="@{/livros/deletar/{id}(id=${livro.id})}" onclick="return confirm('Tem certeza que deseja deletar?');">Deletar</a>
-            <span th:if="${livro.pdfUrl != null}">
-                | <a th:href="@{/livros/download/{id}(id=${livro.id})}">Baixar PDF</a>
-            </span>
-        </td>
-    </tr>
-    </tbody>
-</table>
-
-<script>
-document.getElementById("search").addEventListener("keyup", function() {
-    let query = this.value;
-    let resultsDiv = document.getElementById("results");
-
-    if(query.length > 0){
-        fetch("/livros/search?nome=" + encodeURIComponent(query))
-            .then(response => response.json())
-            .then(data => {
-                resultsDiv.innerHTML = "";
-                data.forEach(livro => {
-                    let item = document.createElement("div");
-                    let img = livro.capaUrl ? `<img src="${livro.capaUrl}" width="40"/>` : '';
-                    item.innerHTML = `${img} ${livro.nome}`;
-                    resultsDiv.appendChild(item);
-                });
-            });
-    } else {
-        resultsDiv.innerHTML = "";
-    }
-});
-</script>
+    <script th:src="@{/js/lista-livros.js}"></script>
 </body>
 </html>
