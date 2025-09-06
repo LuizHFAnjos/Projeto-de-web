@@ -1,3 +1,4 @@
+/* Mantém seu CSS existente */
 body {
     font-family: Arial, sans-serif;
     background: #FAF3E0;
@@ -138,20 +139,22 @@ a.novo-btn {
     gap:8px;
 }
 
-.detalhes-btn {
-    display:inline-block;
-    padding:7px 10px;
-    background:#2c6ed5;
-    color:#fff;
-    text-decoration:none;
-    border-radius: 20px;
-    font-size: 13px;
+.card-actions {
+    margin-top: 6px;
+    display:flex;
+    justify-content:space-around;
 }
 
-.meta {
-    font-size: 12px;
-    color:#888;
+.edit-btn, .delete-btn {
+    background: #2c6ed5;
+    color: #fff;
+    text-decoration:none;
+    padding:4px 8px;
+    border-radius:6px;
+    font-size:12px;
 }
+
+.delete-btn { background: #d52c2c; }
 
 /* scrollbar opcional */
 .book-carousel::-webkit-scrollbar { height: 10px; }

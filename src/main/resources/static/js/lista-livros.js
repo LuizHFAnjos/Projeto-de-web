@@ -1,9 +1,9 @@
 const carousel = document.getElementById('bookCarousel');
 const initialCarouselHTML = carousel.innerHTML;
-
 const resultsDiv = document.getElementById('results');
 const searchInput = document.getElementById('search');
 
+// Cria o HTML do card
 function createCardHtml(livro) {
     const capaHtml = livro.capaUrl
         ? `<img src="${livro.capaUrl}" alt="Capa"/>`
@@ -15,12 +15,16 @@ function createCardHtml(livro) {
             <div class="book-author">${escapeHtml(livro.autor || '')}</div>
             <div class="card-footer">
                 <span class="meta">${livro.anoPublicacao || ''}</span>
-                <a href="#" class="detalhes-btn">Detalhes</a>
+            </div>
+            <div class="card-actions">
+                <a href="/livros/editar/${livro.id}" class="edit-btn">Editar</a>
+                <a href="/livros/deletar/${livro.id}" class="delete-btn">Excluir</a>
             </div>
         </div>
     `;
 }
 
+// Cria item do autocomplete
 function createSuggestionItem(livro) {
     const img = livro.capaUrl
         ? `<img src="${livro.capaUrl}" alt="Capa" />`
@@ -28,59 +32,56 @@ function createSuggestionItem(livro) {
     return `<div class="result-item" data-id="${livro.id}">${img}<div>${escapeHtml(livro.nome || '')}</div></div>`;
 }
 
+// Faz a busca
 function doSearch(query) {
     fetch('/livros/search?nome=' + encodeURIComponent(query))
-        .then(response => {
-            if (!response.ok) throw new Error('Erro na busca');
-            return response.json();
-        })
+        .then(resp => resp.json())
         .then(data => {
-            // suggestions
+            // Sugestões
+            resultsDiv.innerHTML = '';
             if (data.length > 0) {
                 resultsDiv.style.display = 'block';
-                resultsDiv.innerHTML = '';
                 data.forEach(l => resultsDiv.insertAdjacentHTML('beforeend', createSuggestionItem(l)));
             } else {
                 resultsDiv.style.display = 'none';
-                resultsDiv.innerHTML = '';
             }
 
-            // atualizar carousel
+            // Atualiza carousel
             carousel.innerHTML = '';
             if (data.length === 0) {
                 carousel.innerHTML = initialCarouselHTML;
             } else {
-                data.forEach(livro => carousel.insertAdjacentHTML('beforeend', createCardHtml(livro)));
+                data.forEach(l => carousel.insertAdjacentHTML('beforeend', createCardHtml(l)));
             }
         })
         .catch(err => {
             console.error(err);
             resultsDiv.style.display = 'none';
-            resultsDiv.innerHTML = '';
         });
 }
 
-let debounceTimer = null;
+// Debounce
+let debounceTimer;
 searchInput.addEventListener('keyup', function () {
     const q = this.value.trim();
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
-        if (q.length > 0) {
-            doSearch(q);
-        } else {
+        if (q.length > 0) doSearch(q);
+        else {
             resultsDiv.style.display = 'none';
-            resultsDiv.innerHTML = '';
             carousel.innerHTML = initialCarouselHTML;
         }
     }, 220);
 });
 
+// Fecha sugestões ao clicar fora
 document.addEventListener('click', function (ev) {
     if (!ev.target.closest('#results') && !ev.target.closest('#search')) {
         resultsDiv.style.display = 'none';
     }
 });
 
+// Seleciona sugestão
 resultsDiv.addEventListener('click', function (ev) {
     const item = ev.target.closest('.result-item');
     if (!item) return;
@@ -89,6 +90,7 @@ resultsDiv.addEventListener('click', function (ev) {
     resultsDiv.style.display = 'none';
 });
 
+// Escape HTML
 function escapeHtml(str) {
     if (!str) return '';
     return str.replace(/[&<>"']/g, function (m) {

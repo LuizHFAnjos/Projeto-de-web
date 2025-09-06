@@ -113,3 +113,10 @@ a.cancelar {
     border-radius: 8px;
     object-fit: cover;
 }
+
+.error {
+    color: red;
+    font-size: 0.9em;
+    margin-top: 2px;
+}
+

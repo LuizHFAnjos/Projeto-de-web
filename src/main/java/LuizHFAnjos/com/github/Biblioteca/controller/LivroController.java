@@ -1,17 +1,19 @@
 package LuizHFAnjos.com.github.Biblioteca.controller;
 
 import LuizHFAnjos.com.github.Biblioteca.DTO.LivroDTO;
+import LuizHFAnjos.com.github.Biblioteca.exception.AnoPublicacaoInvalidoException;
+import LuizHFAnjos.com.github.Biblioteca.exception.LivroDuplicadoException;
 import LuizHFAnjos.com.github.Biblioteca.service.LivroService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -41,9 +43,14 @@ public class LivroController {
     }
 
     @PostMapping("/salvar")
-    public String salvar(@ModelAttribute("livroDTO") LivroDTO livroDTO,
+    public String salvar(@Valid @ModelAttribute("livroDTO") LivroDTO livroDTO, BindingResult result,
                          @RequestParam("capaFile") MultipartFile capaFile,
-                         @RequestParam(value = "pdfFile", required = false) MultipartFile pdfFile) throws IOException {
+                         @RequestParam(value = "pdfFile", required = false) MultipartFile pdfFile, Model model) throws IOException {
+
+        
+        if (result.hasErrors()) {          
+            return "form";
+        }
 
         // ======== CAPA ========
         if (capaFile != null && !capaFile.isEmpty()) {
@@ -80,8 +87,14 @@ public class LivroController {
             livroDTO.setPdfUrl("/uploads/pdfs/" + fileName);
         }
 
-        livroService.salvar(livroDTO);
-        return "redirect:/livros";
+        try {
+            livroService.salvar(livroDTO);
+            return "redirect:/livros";
+        }catch (LivroDuplicadoException | AnoPublicacaoInvalidoException e) {
+            model.addAttribute("erro", e.getMessage());
+            model.addAttribute("livroDTO", livroDTO);
+            return "form"; // volta para o form com a mensagem
+        }
     }
 
     @GetMapping("/download/{id}")

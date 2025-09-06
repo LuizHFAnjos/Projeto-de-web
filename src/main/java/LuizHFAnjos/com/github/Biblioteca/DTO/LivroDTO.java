@@ -15,14 +15,12 @@ public class LivroDTO{
         Long id;
 
         @NotBlank(message = "O título é obrigatório")
-        @Size(min = 2, max = 100, message = "O título deve ter entre 2 e 100 caracteres")
         String nome;
 
         @NotBlank(message = "O autor é obrigatório")
-        @Size(min = 2, max = 100, message = "O autor deve ter entre 2 e 100 caracteres")
         String autor;
 
-        @NotNull(message = "O ano de publicação é obrigatório")
+        @NotNull(message = "Campo ano de Publicação obrigatorio!")
         Integer anoPublicacao;
 
         String capaUrl;
@@ -30,12 +28,14 @@ public class LivroDTO{
         String pdfUrl;
 
         @Size(max = 2000)
-        private String sinopse;
+        @NotBlank(message = "Campo Sinopse obrigatorio!")
+        String sinopse;
 
-        private GeneroEnum genero;
+        GeneroEnum genero;
 
         @Size(max = 1000)
-        private String descricaoAutor;
+        @NotBlank(message = "Campo descrição do autor obrigatorio!")
+        String descricaoAutor;
 
 
  }
